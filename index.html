@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ricardo Perez — qualidade de software, arquitetura e IA aplicada. BDD, automação de testes em Python e Java, agentes de IA com Claude Code.">
+<title>Ricardo Perez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#eef1ec; --paper-raised:#f8faf7; --rule:#cfd6cf;
+  --ink:#14201b; --ink-muted:#52605a;
+  --pass:#0b6e4f; --pass-soft:#d5ebe0; --on-pass:#ffffff;
+  --given:#a14a07; --given-soft:#f6e3cf; --fail:#b3261e;
+  --shadow-md:0 1px 0 #14201b0d, 0 8px 24px -8px #14201b26;
+  --focus-ring:0 0 0 2px #eef1ec, 0 0 0 4px #0b6e4f;
+  --display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --sans:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r-sm:3px; --r-md:6px;
+  --gutter:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f1613; --paper-raised:#17201c; --rule:#2a3530;
+    --ink:#e6ece8; --ink-muted:#9fb0a8;
+    --pass:#5fd3a0; --pass-soft:#123326; --on-pass:#0f1613;
+    --given:#f0b14a; --given-soft:#3a2710; --fail:#f28b82;
+    --shadow-md:0 8px 24px -8px #000000b3;
+    --focus-ring:0 0 0 2px #0f1613, 0 0 0 4px #5fd3a0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f1613; --paper-raised:#17201c; --rule:#2a3530;
+  --ink:#e6ece8; --ink-muted:#9fb0a8;
+  --pass:#5fd3a0; --pass-soft:#123326; --on-pass:#0f1613;
+  --given:#f0b14a; --given-soft:#3a2710; --fail:#f28b82;
+  --shadow-md:0 8px 24px -8px #000000b3;
+  --focus-ring:0 0 0 2px #0f1613, 0 0 0 4px #5fd3a0;
+}
+@media (min-width:760px){ :root{ --gutter:32px; } }
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:28px;padding-inline:var(--gutter);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin-inline:auto}
+a{color:var(--pass);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-sm)}
+.label{font-family:var(--mono);font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+h1,h2,h3{text-wrap:balance;margin:0}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);margin-inline:calc(var(--gutter) * -1);padding:12px var(--gutter)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mark{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.mark b{color:var(--pass);font-weight:500}
+.nav{display:flex;gap:20px;flex-wrap:wrap}
+.nav a{font-family:var(--mono);font-size:13px;color:var(--ink-muted);text-decoration:none}
+.nav a:hover{color:var(--pass)}
+
+/* hero */
+.hero{display:grid;gap:48px;padding-block:64px 80px;align-items:center}
+@media (min-width:900px){.hero{grid-template-columns:1fr 1.05fr;padding-block:96px 112px}}
+.hero h1{font-family:var(--display);font-size:clamp(52px,9vw,88px);line-height:.92;font-weight:700;letter-spacing:-.035em;margin-block:16px 24px}
+.thesis{font-size:20px;line-height:30px;max-width:30ch;margin:0 0 32px}
+.thesis em{font-style:normal;color:var(--pass);font-weight:600}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;font-weight:500;padding:12px 18px;border-radius:var(--r-md);text-decoration:none;border:1px solid var(--pass);cursor:pointer}
+.btn.primary{background:var(--pass);color:var(--on-pass)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--pass)}
+.btn.ghost:hover{background:var(--pass-soft)}
+
+/* feature file */
+.term{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-md);box-shadow:var(--shadow-md);overflow:hidden;min-width:0}
+.term-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.term-bar .file{font-family:var(--mono);font-size:13px;color:var(--ink-muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.replay{font-family:var(--mono);font-size:12px;background:none;border:1px solid var(--rule);color:var(--ink-muted);border-radius:var(--r-sm);padding:4px 10px;cursor:pointer;white-space:nowrap;flex:none}
+.replay:hover{color:var(--pass);border-color:var(--pass)}
+.code{font-family:var(--mono);font-size:14px;line-height:26px;padding:20px 0;overflow-x:auto;margin:0}
+.ln{display:grid;grid-template-columns:1fr auto;gap:16px;padding-inline:20px;white-space:pre}
+.ln .ok{color:var(--pass);font-weight:500;transition:opacity .25s}
+.ln.run .ok{opacity:0}
+.ln.hot{background:var(--pass-soft)}
+.kw{color:var(--ink-muted)}
+.kw.feat{color:var(--ink);font-weight:500}
+.kw.given{color:var(--given)}
+.kw.then{color:var(--pass)}
+.tagln{color:var(--ink-muted)}
+.sumline{border-top:1px solid var(--rule);padding:12px 20px;font-family:var(--mono);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;color:var(--ink-muted)}
+.sumline .p{color:var(--pass);font-weight:500}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:6px;height:6px;border-radius:9999px;background:var(--pass)}
+
+/* sections */
+section{padding-block:72px;border-top:1px solid var(--rule)}
+.shead{display:grid;gap:12px;margin-bottom:48px;max-width:62ch}
+.shead h2{font-family:var(--display);font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:650;letter-spacing:-.02em}
+.shead p{margin:0;color:var(--ink-muted)}
+
+/* scenarios (projects) */
+.scen{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.scen li{display:grid;gap:8px 32px;padding-block:28px;border-bottom:1px solid var(--rule)}
+@media (min-width:760px){.scen li{grid-template-columns:120px 1fr 260px}}
+.st{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--pass);font-weight:500;padding-top:3px}
+.scen h3{font-size:20px;line-height:28px;font-weight:600;margin-bottom:6px}
+.scen p{margin:0;color:var(--ink-muted);max-width:60ch}
+.scen .kwline{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--ink-muted);margin-bottom:6px}
+.scen .kwline span{color:var(--given)}
+.st.pend{color:var(--given)}
+.degree{display:grid;gap:0}
+.degree + .degree{margin-top:56px}
+.dtitle{font-family:var(--display);font-size:clamp(24px,3.4vw,30px);line-height:1.15;font-weight:650;letter-spacing:-.015em;margin-bottom:16px}
+.dnote{margin:12px 0 0;color:var(--ink-muted);max-width:62ch}
+.courses{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.areas .courses li{font-family:var(--mono);font-size:14px;line-height:24px;color:var(--ink-muted);padding:0;border:0}
+.courses li::before{content:"✓ ";color:var(--pass)}
+.mba-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:16px;border-block:1px solid var(--rule);margin-bottom:8px}
+.areas{list-style:none;margin:0;padding:0;display:grid;gap:0 32px}
+@media (min-width:640px){.areas{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.areas{grid-template-columns:repeat(3,1fr)}}
+.areas li{padding-block:20px;border-bottom:1px solid var(--rule)}
+.areas h3{font-size:17px;line-height:26px;font-weight:600;margin-bottom:4px}
+.areas p{margin:0;color:var(--ink-muted);font-size:16px;line-height:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:start}
+.chip{font-family:var(--mono);font-size:12px;line-height:16px;padding:4px 8px;border:1px solid var(--rule);border-radius:var(--r-sm);color:var(--ink);background:var(--paper-raised)}
+
+/* pyramid */
+.stackgrid{display:grid;gap:48px}
+@media (min-width:900px){.stackgrid{grid-template-columns:1.2fr 1fr;align-items:end}}
+.pyr{display:grid;gap:6px;justify-items:center}
+.lvl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px 12px;border-radius:var(--r-sm);min-width:0;max-width:100%}
+.lvl .label{color:inherit;opacity:.85}
+.lvl .tools{font-family:var(--mono);font-size:14px;line-height:20px}
+.l1{width:44%;background:var(--paper-raised);border:1px solid var(--rule);color:var(--ink)}
+.l2{width:72%;background:var(--pass-soft);border:1px solid var(--pass);color:var(--ink)}
+.l3{width:100%;background:var(--pass);color:var(--on-pass)}
+.pyr-note{display:flex;justify-content:space-between;width:100%;font-family:var(--mono);font-size:12px;color:var(--ink-muted);margin-top:8px}
+.side{display:grid;gap:24px}
+.side .blk{border-top:1px solid var(--rule);padding-top:16px}
+.side h3{font-size:17px;font-weight:600;margin-bottom:8px}
+
+/* process */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+@media (min-width:760px){.steps{grid-template-columns:repeat(4,1fr)}}
+.steps li{counter-increment:s;padding:20px 20px 24px 0;border-top:2px solid var(--ink);position:relative}
+@media (min-width:760px){.steps li:not(:last-child)::after{content:"gate";position:absolute;right:12px;top:-11px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--given-soft);color:var(--given);padding:2px 6px;border-radius:var(--r-sm)}}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--mono);font-size:13px;color:var(--ink-muted);margin-bottom:12px}
+.steps h3{font-size:20px;line-height:28px;font-weight:600;margin-bottom:6px}
+.steps p{margin:0;color:var(--ink-muted);font-size:16px;line-height:26px}
+
+/* contact */
+.contact{display:grid;gap:32px;padding-block:80px 96px}
+@media (min-width:900px){.contact{grid-template-columns:1.3fr 1fr;align-items:end}}
+.contact h2{font-family:var(--display);font-size:clamp(40px,7vw,72px);line-height:.95;font-weight:700;letter-spacing:-.03em}
+.contact h2 span{color:var(--pass)}
+.mailbox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-md);padding:16px}
+.mailbox code{font-family:var(--mono);font-size:15px;user-select:all;word-break:break-all;flex:1 1 200px}
+.copied{font-family:var(--mono);font-size:12px;color:var(--pass);min-height:16px;margin-top:8px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:15px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:var(--r-md);padding:16px;background:var(--paper-raised)}
+.links{display:grid;gap:8px}
+.gh:hover{border-color:var(--pass);color:var(--pass)}
+footer{border-top:1px solid var(--rule);padding-block:24px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#inicio">ricardo<b>.</b>perez</a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#projetos">projetos</a>
+      <a href="#stack">stack</a>
+      <a href="#formacao">formação</a>
+      <a href="#processo">processo</a>
+      <a href="#contato">contato</a>
+      <a href="https://github.com/RSSPEREZ" target="_blank" rel="noopener">github ↗</a>
+      <a href="https://www.linkedin.com/in/rssperez" target="_blank" rel="noopener">linkedin ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="inicio">
+  <div class="hero">
+    <div>
+      <div class="label">Qualidade de software · Arquitetura · IA aplicada</div>
+      <h1>Ricardo<br>Perez</h1>
+      <p class="thesis">Projeto sistemas que <em>provam o próprio comportamento</em> — da especificação em Gherkin à arquitetura limpa, com agentes de IA no processo.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#projetos">Ver projetos</a>
+        <a class="btn ghost" href="#contato">Falar comigo</a>
+      </div>
+    </div>
+
+    <div class="term" aria-label="Arquivo de especificação em Gherkin descrevendo o trabalho de Ricardo">
+      <div class="term-bar">
+        <span class="file">features/contratar_ricardo.feature</span>
+        <button class="replay" id="replay" type="button">▶ rodar de novo</button>
+      </div>
+      <div class="code" id="feature" role="presentation"><div class="ln"><span class="tagln">@qualidade @arquitetura @ia</span><span></span></div><div class="ln"><span><span class="kw feat">Funcionalidade:</span> Entregar software que se comporta</span><span></span></div><div class="ln"><span> </span><span></span></div><div class="ln"><span>  <span class="kw feat">Cenário:</span> Um requisito vira teste que passa</span><span></span></div><div class="ln step"><span>    <span class="kw given">Dado</span> uma história com critérios vagos</span><span class="ok">✓</span></div><div class="ln step"><span>    <span class="kw">Quando</span> o Ricardo conduz os Three Amigos</span><span class="ok">✓</span></div><div class="ln step"><span>    <span class="kw">E</span> escreve os cenários em Gherkin</span><span class="ok">✓</span></div><div class="ln step"><span>    <span class="kw">E</span> implementa em Clean Architecture</span><span class="ok">✓</span></div><div class="ln step"><span>    <span class="kw then">Então</span> a pirâmide de testes fica verde</span><span class="ok">✓</span></div><div class="ln step"><span>    <span class="kw then">E</span> o time entende o que foi entregue</span><span class="ok">✓</span></div></div>
+      <div class="sumline">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span><span class="p">1 cenário (1 passed)</span></span>
+        <span><span class="p">6 steps (6 passed)</span></span>
+        <span>0m0.42s</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="projetos">
+    <div class="shead">
+      <div class="label">Projetos · 4 cenários (3 passed, 1 pending)</div>
+      <h2>Trabalho recente</h2>
+      <p>Cada projeto começa com uma especificação e termina com uma execução real — não com uma promessa.</p>
+    </div>
+    <ul class="scen">
+      <li>
+        <div class="st">✓ passed</div>
+        <div>
+          <div class="kwline"><span>Dado</span> uma feature pedida em linguagem natural</div>
+          <h3>Squad agêntica com gates de aprovação</h3>
+          <p>Três subagentes — arquiteto, desenvolvedor e qa-tester — orquestrados pela skill <code>/construir</code> no Claude Code. Cada etapa só avança após aprovação explícita.</p>
+        </div>
+        <div class="chips"><span class="chip">Claude Code</span><span class="chip">subagentes</span><span class="chip">orquestração</span></div>
+      </li>
+      <li>
+        <div class="st">✓ passed</div>
+        <div>
+          <div class="kwline"><span>Dado</span> um time que escreve testes do zero toda vez</div>
+          <h3>Suíte de skills para automação de testes</h3>
+          <p>Quatro skills reutilizáveis: cenários BDD para Cucumber e para Behave, e testes guiados pela pirâmide em Python (pytest + Playwright) e Java (JUnit 5 + Mockito + Selenium). Validadas com execuções reais.</p>
+        </div>
+        <div class="chips"><span class="chip">Behave</span><span class="chip">Cucumber</span><span class="chip">pytest</span><span class="chip">JUnit 5</span></div>
+      </li>
+      <li>
+        <div class="st">✓ passed</div>
+        <div>
+          <div class="kwline"><span>Dado</span> um cadastro de clientes especificado em Gherkin</div>
+          <h3>Ciclo completo de Spec-Driven Development</h3>
+          <p>Da especificação à implementação em Clean Architecture, com troca de repositório para SQLAlchemy/SQLite sem quebrar nada — 100% de cobertura de testes.</p>
+        </div>
+        <div class="chips"><span class="chip">SDD</span><span class="chip">Clean Architecture</span><span class="chip">SQLAlchemy</span></div>
+      </li>
+      <li>
+        <div class="st pend">◌ pending</div>
+        <div>
+          <div class="kwline"><span>Dado</span> jogadores que precisam de um ranking justo</div>
+          <h3>API de ranking Elo <span class="label" style="margin-left:6px">especificado</span></h3>
+          <p>Especificação e plano de implementação em fases para um backend Python em Clean Architecture, com o mesmo cálculo de rating do xadrez. O plano do front em React + Vite também está pronto; a implementação é o próximo passo.</p>
+        </div>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Elo</span><span class="chip">React</span></div>
+      </li>
+    </ul>
+  </section>
+
+  <section id="stack">
+    <div class="shead">
+      <div class="label">Stack</div>
+      <h2>A pirâmide, na prática</h2>
+      <p>Base larga de testes rápidos, topo estreito de testes de ponta a ponta. Escolher o nível certo é metade do trabalho.</p>
+    </div>
+    <div class="stackgrid">
+      <div>
+        <div class="pyr">
+          <div class="lvl l1"><span class="label">E2E</span><span class="tools">Playwright · Selenium</span></div>
+          <div class="lvl l2"><span class="label">Integração</span><span class="tools">pytest · JUnit 5 · SQLAlchemy</span></div>
+          <div class="lvl l3"><span class="label">Unitário</span><span class="tools">pytest · JUnit 5 · Mockito</span></div>
+        </div>
+        <div class="pyr-note"><span>↑ mais lento, mais caro</span><span>mais rápido, mais barato ↓</span></div>
+      </div>
+      <div class="side">
+        <div class="blk"><h3>Especificação</h3><div class="chips"><span class="chip">BDD</span><span class="chip">Gherkin</span><span class="chip">Behave</span><span class="chip">Cucumber</span></div></div>
+        <div class="blk"><h3>Linguagens</h3><div class="chips"><span class="chip">Python</span><span class="chip">Java</span><span class="chip">JavaScript</span><span class="chip">HTML/CSS</span></div></div>
+        <div class="blk"><h3>IA aplicada</h3><div class="chips"><span class="chip">Claude Code</span><span class="chip">skills</span><span class="chip">subagentes</span><span class="chip">SDD</span></div></div>
+        <div class="blk"><h3>Arquitetura</h3><div class="chips"><span class="chip">Clean Architecture</span><span class="chip">DDD</span><span class="chip">SOLID</span><span class="chip">Hexagonal</span><span class="chip">Microsserviços</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="formacao">
+    <div class="shead">
+      <div class="label">Formação</div>
+      <h2>Da análise de sistemas à arquitetura</h2>
+      <p>Uma graduação que ensinou a modelar e construir sistemas, e uma pós que ensinou a desenhá-los para escala. É o que conecta a qualidade que eu testo à arquitetura que a sustenta.</p>
+    </div>
+    <div class="degree">
+    <h3 class="dtitle">MBA em Arquitetura Full Cycle</h3>
+    <div class="mba-meta">
+      <span class="st">✓ Concluído</span>
+      <span class="label">Full Cycle</span>
+      <span class="label">600 h</span>
+      <span class="label">Lato sensu · MEC</span>
+    </div>
+    <ul class="areas">
+      <li><h3>Arquitetura de software</h3><p>DDD, SOLID, design patterns, arquitetura hexagonal e Clean Architecture.</p></li>
+      <li><h3>Arquitetura de soluções</h3><p>Cloud-native, microsserviços, event-driven, segurança e observabilidade.</p></li>
+      <li><h3>Dados e mensageria</h3><p>Apache Kafka, bancos SQL e NoSQL, serverless e edge computing.</p></li>
+      <li><h3>DevOps e SRE</h3><p>Containers, Kubernetes, infraestrutura como código e monitoramento.</p></li>
+      <li><h3>Arquitetura na era da IA</h3><p>Agentes de IA, RAG, engenharia de prompt, segurança e controle de custos.</p></li>
+      <li><h3>Liderança</h3><p>Trabalho em equipe, comunicação e tomada de decisão arquitetural.</p></li>
+    </ul>
+    </div>
+    <div class="degree">
+    <h3 class="dtitle">Curso Full Cycle 3.0</h3>
+    <div class="mba-meta">
+      <span class="st">✓ Concluído</span>
+      <span class="label">Full Cycle</span>
+      <span class="label">35 módulos</span>
+      <span class="label">Projeto prático Codeflix</span>
+    </div>
+    <ul class="areas">
+      <li><h3>Arquitetura de software</h3><p>Fundamentos, SOLID, DDD e modelagem tática, Event Storming, arquitetura hexagonal e Clean Architecture.</p></li>
+      <li><h3>Sistemas distribuídos</h3><p>Monólitos e microsserviços, Event-Driven Architecture e comunicação via REST, gRPC e GraphQL.</p></li>
+      <li><h3>Mensageria e segurança</h3><p>RabbitMQ, Apache Kafka, autenticação e autorização com Keycloak.</p></li>
+      <li><h3>Projeto Codeflix</h3><p>Uma plataforma de streaming de ponta a ponta: microsserviços em Java, front-ends em React e encoder de vídeo em Go.</p></li>
+      <li><h3>Plataforma e DevOps</h3><p>Docker, integração contínua, Kubernetes, Istio, API Gateway com Kong, Terraform, Ansible, GitOps e deploy em cloud.</p></li>
+      <li><h3>Observabilidade</h3><p>Monitoramento, métricas, logs e traces com OpenTelemetry.</p></li>
+    </ul>
+    </div>
+    <div class="degree">
+    <h3 class="dtitle">Anthropic Academy</h3>
+    <div class="mba-meta">
+      <span class="st">✓ 8 cursos concluídos</span>
+      <span class="label">Anthropic</span>
+      <span class="label">Claude Code · MCP · AI Fluency</span>
+    </div>
+    <ul class="areas">
+      <li><h3>Claude Code</h3><ul class="courses"><li>Claude Code 101</li><li>Claude Code in Action</li><li>Introduction to agent skills</li><li>Introduction to subagents</li></ul></li>
+      <li><h3>Plataforma e MCP</h3><ul class="courses"><li>Claude Platform 101</li><li>Introduction to Model Context Protocol</li></ul></li>
+      <li><h3>Fundamentos</h3><ul class="courses"><li>Claude 101</li><li>AI Fluency: Framework &amp; Foundations</li></ul></li>
+    </ul>
+    </div>
+    <div class="degree">
+    <h3 class="dtitle">Tecnologia em Análise e Desenvolvimento de Sistemas</h3>
+    <div class="mba-meta">
+      <span class="st">✓ Concluído</span>
+      <span class="label">FIAP</span>
+      <span class="label">Graduação tecnológica</span>
+      <span class="label">2 anos · 2.000 h</span>
+    </div>
+    <ul class="areas">
+      <li><h3>Engenharia de software</h3><p>Design de software, orientação a objetos e Domain Driven Design.</p></li>
+      <li><h3>Desenvolvimento</h3><p>Java, Spring e web services RESTful; aplicações web, mobile e distribuídas.</p></li>
+      <li><h3>Qualidade e gestão</h3><p>Compliance e Quality Assurance, bancos de dados SQL e gestão de projetos com Scrum.</p></li>
+    </ul>
+    </div>
+  </section>
+
+  <section id="processo">
+    <div class="shead">
+      <div class="label">Processo</div>
+      <h2>Como eu trabalho</h2>
+      <p>Quatro etapas, cada uma com um gate de aprovação antes da próxima. Nada avança no escuro.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Descoberta</h3><p>Three Amigos: negócio, dev e QA alinham exemplos concretos antes de qualquer código.</p></li>
+      <li><h3>Especificação</h3><p>Os exemplos viram cenários Gherkin — caminho feliz, alternativos, erros e limites.</p></li>
+      <li><h3>Implementação</h3><p>Clean Architecture e DDD, com o nível certo de teste para cada regra.</p></li>
+      <li><h3>Validação</h3><p>Execução real, documentação viva e limites do ambiente registrados com honestidade.</p></li>
+    </ol>
+  </section>
+
+  <section id="contato" class="contact">
+    <h2>Tem um cenário<br>para <span>fazer passar?</span></h2>
+    <div>
+      <div class="label" style="margin-bottom:12px">E-mail · São Paulo, Brasil</div>
+      <div class="mailbox">
+        <code id="email">ricardossperez@gmail.com</code>
+        <button class="btn primary" id="copy" type="button">Copiar</button>
+      </div>
+      <div class="copied" id="copied" aria-live="polite"></div>
+      <div class="label" style="margin-block:24px 12px">Redes</div>
+      <div class="links">
+        <a class="gh" href="https://github.com/RSSPEREZ" target="_blank" rel="noopener">github.com/RSSPEREZ <span aria-hidden="true">↗</span></a>
+        <a class="gh" href="https://www.linkedin.com/in/rssperez" target="_blank" rel="noopener">linkedin.com/in/rssperez <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="label">© 2026 Ricardo Perez</span>
+    <span class="label">0 failed · 0 skipped</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var steps=[].slice.call(document.querySelectorAll('#feature .step'));
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var timers=[];
+  function run(){
+    timers.forEach(clearTimeout);timers=[];
+    if(reduce)return;
+    steps.forEach(function(s){s.classList.add('run');s.classList.remove('hot');});
+    steps.forEach(function(s,i){
+      timers.push(setTimeout(function(){
+        steps.forEach(function(o){o.classList.remove('hot');});
+        s.classList.add('hot');s.classList.remove('run');
+      },350+i*380));
+    });
+    timers.push(setTimeout(function(){steps.forEach(function(o){o.classList.remove('hot');});},350+steps.length*380+200));
+  }
+  document.getElementById('replay').addEventListener('click',run);
+  document.getElementById('copy').addEventListener('click',function(){
+    var t=document.getElementById('email').textContent,msg=document.getElementById('copied');
+    function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById('email'));var s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='Selecionado — use Ctrl+C / ⌘C.';}
+    try{navigator.clipboard.writeText(t).then(function(){msg.textContent='✓ Copiado.';},sel);}catch(e){sel();}
+  });
+})();
+</script>
+
+</body>
+</html>
